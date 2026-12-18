@@ -20,6 +20,8 @@ public final class CoreSelfTest {
         owningThread();
         capabilities();
         persistence();
+        migrations();
+        scopedSeeds();
         System.out.println("CoreSelfTest passed: " + checks + " checks");
     }
 
@@ -38,6 +40,11 @@ public final class CoreSelfTest {
             Files.writeString(file, "schemaVersion=99\n");
             throwsType(IllegalArgumentException.class, () -> CoreConfig.load(file));
             equal("schemaVersion=99\n", Files.readString(file));
+            Files.write(file, new byte[CoreConfig.MAX_FILE_BYTES + 1]);
+            throwsType(java.io.IOException.class, () -> CoreConfig.load(file));
+            equal((long) CoreConfig.MAX_FILE_BYTES + 1, Files.size(file));
+            Files.write(file, new byte[]{(byte) 0xc3, 0x28});
+            throwsType(java.io.IOException.class, () -> CoreConfig.load(file));
         } finally {
             Files.deleteIfExists(file); Files.deleteIfExists(dir);
         }
@@ -192,6 +199,38 @@ public final class CoreSelfTest {
                     Files.deleteIfExists(path);
             }
         }
+    }
+
+    private static void migrations() throws Exception {
+        var old = new VersionedStateStore.Payload(1, new byte[]{1});
+        java.util.Map<Integer, java.util.function.UnaryOperator<byte[]>> steps = java.util.Map.of(
+            1, data -> { data[0]++; return data; },
+            2, data -> new byte[]{data[0], 3});
+        var result = StateMigration.migrate(old, 3, 8, steps);
+        equal(3, result.schema());
+        check(java.util.Arrays.equals(new byte[]{2, 3}, result.bytes()));
+        check(java.util.Arrays.equals(new byte[]{1}, old.bytes()));
+        equal(1, StateMigration.migrate(old, 1, 8, steps).schema());
+        throwsType(java.io.IOException.class, () -> StateMigration.migrate(old, 4, 8, steps));
+        throwsType(java.io.IOException.class, () -> StateMigration.migrate(result, 2, 8, steps));
+        throwsType(java.io.IOException.class, () -> StateMigration.migrate(old, 3, 1, steps));
+        throwsType(java.io.IOException.class, () -> StateMigration.migrate(old, 100, 8, steps));
+        throwsType(java.io.IOException.class, () -> StateMigration.migrate(old, 2, 8,
+                java.util.Map.of(1, data -> { throw new IllegalStateException("bad codec"); })));
+    }
+
+    private static void scopedSeeds() {
+        long first = ScopedSeed.derive(42, "terra:height", 1, -32, 99);
+        equal(-7309619572170040935L, first);
+        equal(first, ScopedSeed.derive(42, "terra:height", 1, -32, 99));
+        check(first != ScopedSeed.derive(43, "terra:height", 1, -32, 99));
+        check(first != ScopedSeed.derive(42, "terra:river", 1, -32, 99));
+        check(first != ScopedSeed.derive(42, "terra:height", 1, 99, -32));
+        check(first != ScopedSeed.derive(42, "terra:height", 1, -32, 99, 0));
+        check(ScopedSeed.derive(Long.MIN_VALUE, "wildlife:needs", Long.MAX_VALUE) ==
+              ScopedSeed.derive(Long.MIN_VALUE, "wildlife:needs", Long.MAX_VALUE));
+        throwsType(IllegalArgumentException.class, () -> ScopedSeed.derive(42, "INVALID"));
+        throwsType(IllegalArgumentException.class, () -> ScopedSeed.derive(42, "terra", new long[17]));
     }
 
     private static void check(boolean value) {

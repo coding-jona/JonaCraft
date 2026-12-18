@@ -1,7 +1,8 @@
 package io.github.codingjona.jonacraft.core;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import java.util.Properties;
 public record CoreConfig(int schemaVersion, int queueCapacity, int perModuleCapacity,
                          int maxTasksPerTick, long budgetNanos) {
     public static final int SCHEMA = 1;
+    public static final int MAX_FILE_BYTES = 64 * 1024;
 
     public CoreConfig {
         if (schemaVersion != SCHEMA || queueCapacity < 1 || queueCapacity > 65536
@@ -54,7 +56,14 @@ public record CoreConfig(int schemaVersion, int queueCapacity, int perModuleCapa
             }
         }
         Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        // Bound memory even when a file changes after opening; malformed UTF-8 fails.
+        byte[] bytes;
+        try (var in = Files.newInputStream(file)) {
+            bytes = in.readNBytes(MAX_FILE_BYTES + 1);
+        }
+        if (bytes.length > MAX_FILE_BYTES) throw new IOException("Core configuration exceeds size limit");
+        String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+        try (var reader = new StringReader(text)) {
             properties.load(reader);
         }
         return parse(properties);
@@ -76,3 +85,4 @@ public record CoreConfig(int schemaVersion, int queueCapacity, int perModuleCapa
         }
     }
 }
+
