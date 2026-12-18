@@ -15,6 +15,8 @@ public final class CoreSelfTest {
         fairnessAndBackpressure();
         failureAndCancellation();
         timeBudget();
+        prioritiesAndStaleness();
+        moduleLimit();
         owningThread();
         capabilities();
         persistence();
@@ -82,6 +84,54 @@ public final class CoreSelfTest {
         equal(1, s.metrics().pending());
         s.runTick();
         equal(0, s.metrics().pending());
+    }
+
+    private static void prioritiesAndStaleness() {
+        AtomicLong clock = new AtomicLong();
+        List<String> order = new ArrayList<>();
+        List<RuntimeException> errors = new ArrayList<>();
+        TickScheduler s = new TickScheduler(new CoreConfig(1, 16, 8, 16, 100_000), clock::get, errors::add);
+        check(s.submit("a", () -> order.add("normal")));
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            check(s.submit("a", TickScheduler.Priority.URGENT, () -> true,
+                    () -> { order.add("urgent" + n); clock.addAndGet(10); }));
+        }
+        check(s.submit("b", () -> order.add("b")));
+        check(s.submit("b", TickScheduler.Priority.NORMAL, () -> false,
+                () -> { throw new AssertionError("stale work ran"); }));
+        check(s.submit("b", TickScheduler.Priority.NORMAL,
+                () -> { throw new IllegalStateException("guard"); }, () -> {}));
+        s.runTick();
+        equal(List.of("urgent0", "b", "urgent1", "urgent2", "normal", "urgent3"), order);
+        equal(7L, s.metrics().executed());
+        equal(1L, s.metrics().canceled());
+        equal(1L, s.metrics().failed());
+        equal(1, errors.size());
+        var a = s.moduleMetrics().get("a");
+        equal(5L, a.executed()); equal(40L, a.totalNanos()); equal(10L, a.maxNanos());
+        equal(1L, s.moduleMetrics().get("b").canceled());
+        check(s.submit("a", () -> {})); check(s.submit("b", () -> order.add("after")));
+        equal(1, s.cancelModule("a")); equal(0, s.cancelModule("a"));
+        s.runTick();
+        equal("after", order.getLast());
+        equal(0, s.metrics().pending());
+        equal(s.metrics().accepted(), s.metrics().executed() + s.metrics().canceled());
+        equal(5L, a.executed()); // immutable historical snapshot
+        throwsType(UnsupportedOperationException.class, () -> s.moduleMetrics().clear());
+    }
+
+    private static void moduleLimit() {
+        TickScheduler s = new TickScheduler(CoreConfig.defaults(), () -> 0L, e -> {});
+        for (int i = 0; i < TickScheduler.MAX_TRACKED_MODULES; i++) {
+            check(s.submit("m" + i, () -> {}));
+        }
+        s.clear();
+        equal(TickScheduler.MAX_TRACKED_MODULES, s.moduleMetrics().size());
+        check(!s.submit("overflow", () -> {}));
+        check(s.submit("m0", () -> {}));
+        s.runTick();
+        equal(1L, s.metrics().executed());
     }
 
     private static void owningThread() throws InterruptedException {
@@ -167,3 +217,4 @@ public final class CoreSelfTest {
         throw new AssertionError("Expected " + expected.getName());
     }
 }
+
