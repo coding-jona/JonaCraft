@@ -2,7 +2,7 @@
 
 An ambitious, modular Minecraft survival RPG overhaul focused on realistic landscapes, living ecosystems, intelligent creatures, industrial technology, automation and magic — with performance on modest hardware as a core requirement.
 
-**Status: Planning / pre-alpha. No playable build is available yet.**
+**Status: Foundation pre-alpha. Core CI builds exist on the development branch; no playable gameplay release is available yet.**
 
 ## Planned modules
 - **Core** — shared APIs and infrastructure
@@ -28,13 +28,18 @@ Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U
 - [Wildlife — creature intelligence design](docs/design/WILDLIFE.md)
 - [Industry — machinery and energy](docs/design/INDUSTRY.md)
 - [Automation — computers, storage and robots](docs/design/AUTOMATION.md)
+- [Atmosphere — seasons and visuals](docs/design/ATMOSPHERE.md)
+- [Development status](docs/DEVELOPMENT_STATUS.md)
+- [Build instructions](docs/BUILD.md)
+- [Verification protocol](docs/VERIFICATION.md)
 
 Further technical designs are in `docs/design/` as they are developed.
 
 ## Downloads
-Playable builds will be published through GitHub Releases after implementation and testing. There are no mod JARs yet.
+Playable builds will be published through GitHub Releases after implementation and testing. CI artifacts are development-only, not tested gameplay releases.
 
 ## License
 [MIT](LICENSE). Third-party dependencies and assets retain their respective licenses.
 
 JonaCraft is an independent fan project and is not affiliated with Mojang or Microsoft.
+
