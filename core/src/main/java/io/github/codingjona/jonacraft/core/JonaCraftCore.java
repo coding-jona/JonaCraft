@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,10 +16,14 @@ public final class JonaCraftCore implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final CapabilityRegistry CAPABILITIES = new CapabilityRegistry();
     private static volatile TickScheduler scheduler;
+    private static volatile VersionedStateStore worldState;
 
     public static CapabilityRegistry capabilities() { return CAPABILITIES; }
     /** Returned scheduler is restricted to its owning server thread. */
     public static Optional<TickScheduler> scheduler() { return Optional.ofNullable(scheduler); }
+
+    /** Per-save state store; absent outside an active world. Modules own data migrations. */
+    public static Optional<VersionedStateStore> worldState() { return Optional.ofNullable(worldState); }
 
     @Override public void onInitialize() {
         CoreConfig config;
@@ -33,6 +38,8 @@ public final class JonaCraftCore implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CAPABILITIES.freeze();
             scheduler = new TickScheduler(selected, e -> LOGGER.error("JonaCraft scheduled task failed", e));
+            worldState = new VersionedStateStore(server.getWorldPath(LevelResource.ROOT)
+                    .resolve("jonacraft"), 1024 * 1024);
             LOGGER.info("JonaCraft Core scheduler started");
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -43,6 +50,7 @@ public final class JonaCraftCore implements ModInitializer {
             TickScheduler current = scheduler;
             if (current != null) current.clear();
             scheduler = null;
+            worldState = null;
         });
         LOGGER.info("JonaCraft Core initialized (foundation alpha)");
     }

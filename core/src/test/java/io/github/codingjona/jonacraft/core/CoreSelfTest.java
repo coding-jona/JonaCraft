@@ -17,6 +17,7 @@ public final class CoreSelfTest {
         timeBudget();
         owningThread();
         capabilities();
+        persistence();
         System.out.println("CoreSelfTest passed: " + checks + " checks");
     }
 
@@ -104,6 +105,43 @@ public final class CoreSelfTest {
         throwsType(IllegalArgumentException.class, () -> r.find(new CapabilityRegistry.Key<>("test:service", 1, Integer.class)));
         r.freeze();
         throwsType(IllegalStateException.class, () -> r.register(new CapabilityRegistry.Key<>("test:other", 1, String.class), "late"));
+    }
+
+    private static void persistence() throws Exception {
+        Path dir = Files.createTempDirectory("jc-state-test");
+        try {
+            VersionedStateStore store = new VersionedStateStore(dir, 32);
+            check(store.read("wildlife", "memory").isEmpty());
+            byte[] original = {1, 2, 3};
+            VersionedStateStore.Payload payload = new VersionedStateStore.Payload(1, original);
+            original[0] = 9;
+            byte[] returned = payload.bytes(); returned[1] = 9;
+            store.write("wildlife", "memory", payload);
+            var first = store.read("wildlife", "memory").orElseThrow();
+            equal(1, first.schema());
+            check(java.util.Arrays.equals(new byte[]{1, 2, 3}, first.bytes()));
+            store.write("wildlife", "memory", new VersionedStateStore.Payload(2, new byte[]{4}));
+            var second = store.read("wildlife", "memory").orElseThrow();
+            equal(2, second.schema());
+            check(java.util.Arrays.equals(new byte[]{4}, second.bytes()));
+            throwsType(IllegalArgumentException.class, () -> store.write("wildlife", "memory",
+                    new VersionedStateStore.Payload(2, new byte[33])));
+            equal(2, store.read("wildlife", "memory").orElseThrow().schema());
+            throwsType(IllegalArgumentException.class, () -> store.read("..", "memory"));
+            Path saved = dir.resolve("wildlife").resolve("memory.jcs");
+            byte[] corrupted = Files.readAllBytes(saved);
+            corrupted[16] ^= 1;
+            Files.write(saved, corrupted);
+            throwsType(java.io.IOException.class, () -> store.read("wildlife", "memory"));
+            try (var stream = Files.list(saved.getParent())) {
+                equal(1L, stream.count());
+            }
+        } finally {
+            try (var stream = Files.walk(dir)) {
+                for (Path path : stream.sorted(java.util.Comparator.reverseOrder()).toList())
+                    Files.deleteIfExists(path);
+            }
+        }
     }
 
     private static void check(boolean value) {

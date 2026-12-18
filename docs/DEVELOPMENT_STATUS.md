@@ -6,3 +6,5 @@ No terrain, creature, machine, computer, visual or RPG gameplay features impleme
 Next gates: run CI, resolve build issues, smoke-test Fabric client/server, add persistence and profiling, continue outstanding design docs in parallel, then add a small Terra/Wildlife/Industry vertical slice. No public release until tests and smoke checks are evidenced. Maintain all original constraints.
 
 Local validation: the pure-Java classes and CoreSelfTest compiled and ran on OpenJDK 21 (38 checks passed). The environment lacks installed Gradle and a full JDK release toolchain; Fabric integration/build and actual game startup are not verified locally.
+
+Second foundation increment: per-world versioned state store with bounded payload, checksum, atomic same-directory replacement and defensive copies; lifecycle exposes it while a world is active. Pure-Java tests extended to 48 passing checks. Fabric wiring and full CI build remain pending at commit time. No gameplay features yet.
