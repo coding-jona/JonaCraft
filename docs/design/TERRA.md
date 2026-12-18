@@ -75,3 +75,7 @@ First playable slice: old-growth temperate forest adjacent to a mountain valley,
 - Season length default proposal 24 in-game days per season (96-day year), tune with Survival.
 - Decide whether volcanic eruptions are decorative only or localized, opt-in and non-destructive. Recommend decorative/local effects for initial release.
 - Tune exact regional sizes, biome rarity and wildlife population caps on reference hardware before locking. No dimension changes.
+
+
+## Development prototype: coordinate preview v1
+The `terra` Java-only project is an interim pure sampler, not a Fabric mod or playable preset. It consumes the Core scoped seed API. A north-south meandering centerline and variable 15–40 block width are continuous in world coordinates, so chunk order/cache state cannot change them. Constant water level 63, channel floor 55–62, broad valley shoulders blended into ridge fields. Temperature/moisture are bounded suitability samples. This is deliberately not infinite-world hydrology: no drainage, lakes, tributaries, cave placement, biomes, actual blocks or generation-version persistence yet. The future Minecraft adapter must use standard height, preserve vanilla resources, and test actual generated chunks against world-order digests. Test integer edges, negative coordinates, shuffled and parallel samples, width, bed elevation, surface bounds and adjacent-column slopes. Do not distribute the preview JAR as a mod.

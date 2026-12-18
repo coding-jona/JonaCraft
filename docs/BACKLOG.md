@@ -15,7 +15,7 @@ Planning backlog. Items are not marked done until validated. The masterplan and 
 | P-08 | Integrated test & release plan | Reproducible benchmarks, automated tests, packaging and install instructions |
 | P-09 | Review open decisions | Collect user-critical unresolved choices, propose reversible defaults, check against all 60 requirements |
 
-## Priority 1 — 0.0.1 foundation (not started)
+## Priority 1 — 0.0.1 foundation (in progress)
 | ID | Deliverable | Acceptance |
 |---|---|---|
 | F-01 | Build root and dependency versions | Clean clone builds using wrapper/JDK; no global dev setup needed |
@@ -41,7 +41,8 @@ Planning backlog. Items are not marked done until validated. The masterplan and 
 Scale only after vertical slice is validated: Terra biomes/geology, full graphics overhaul, wildlife species and ecology, industrial progression, automation, skill trees/magic, survival and UI. Add or refine backlog tasks in the corresponding design document and preserve acceptance criteria.
 
 ## Working rules
-- Choose next highest-priority incomplete design task; read current files first.
+- Choose the next highest-priority incomplete task; read current files and CI first.
 - Keep scope and constraints unchanged; document open design decisions instead of silently shifting project requirements.
 - Commit substantive coherent artifacts, verify writes, report exact paths and outstanding issues. Avoid duplicating files or marking speculative work as tested.
-- Do not use implementation phases to bypass the current planning-only instruction.
+- Implementation was explicitly authorized on 2026-12-18. Preserve design constraints; do not mark acceptance gates done until verified. See DEVELOPMENT_STATUS for observed results.
+
