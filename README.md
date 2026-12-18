@@ -26,6 +26,8 @@ Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U
 - [Development backlog](docs/BACKLOG.md)
 - [Terra — world generation design](docs/design/TERRA.md)
 - [Wildlife — creature intelligence design](docs/design/WILDLIFE.md)
+- [Industry — machinery and energy](docs/design/INDUSTRY.md)
+- [Automation — computers, storage and robots](docs/design/AUTOMATION.md)
 
 Further technical designs are in `docs/design/` as they are developed.
 
