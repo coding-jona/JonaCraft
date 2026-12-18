@@ -17,6 +17,7 @@ public final class CoreSelfTest {
         timeBudget();
         prioritiesAndStaleness();
         moduleLimit();
+        diagnostics();
         owningThread();
         capabilities();
         persistence();
@@ -139,6 +140,20 @@ public final class CoreSelfTest {
         check(s.submit("m0", () -> {}));
         s.runTick();
         equal(1L, s.metrics().executed());
+    }
+
+    private static void diagnostics() {
+        AtomicLong clock = new AtomicLong();
+        TickScheduler s = new TickScheduler(CoreConfig.defaults(), clock::get, e -> {});
+        for (int i = 0; i < 20; i++) check(s.submit("module_" + i, () -> {}));
+        check(s.submit("heavy", () -> clock.addAndGet(42)));
+        s.runTick();
+        List<String> lines = CoreDiagnostics.describe(s);
+        equal(18, lines.size());
+        check(lines.getFirst().contains("pending=0"));
+        check(lines.get(1).startsWith("heavy:"));
+        check(lines.getLast().endsWith("5"));
+        throwsType(UnsupportedOperationException.class, () -> lines.clear());
     }
 
     private static void owningThread() throws InterruptedException {

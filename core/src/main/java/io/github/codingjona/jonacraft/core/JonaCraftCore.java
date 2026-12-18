@@ -1,6 +1,9 @@
 package io.github.codingjona.jonacraft.core;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -52,6 +55,20 @@ public final class JonaCraftCore implements ModInitializer {
             scheduler = null;
             worldState = null;
         });
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                dispatcher.register(Commands.literal("jonacraft")
+                        .then(Commands.literal("diagnostics").executes(context -> {
+                            var current = scheduler();
+                            if (current.isEmpty()) {
+                                context.getSource().sendFailure(Component.literal("No active JonaCraft world session"));
+                                return 0;
+                            }
+                            for (String line : CoreDiagnostics.describe(current.orElseThrow())) {
+                                context.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            return 1;
+                        }))));
         LOGGER.info("JonaCraft Core initialized (foundation alpha)");
     }
 }
+

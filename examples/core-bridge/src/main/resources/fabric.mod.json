@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jonacraft_example",
+  "version": "${version}",
+  "name": "JonaCraft Core Example (development only)",
+  "description": "Optional demonstration of Core capabilities and scheduler; not a gameplay module.",
+  "authors": ["JonaCraft contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.codingjona.jonacraft.example.CoreExample"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "jonacraft_core": ">=0.0.1-alpha.1"
+  }
+}

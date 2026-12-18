@@ -26,7 +26,9 @@ jobs:
         run: gradle --no-daemon check build
       - uses: actions/upload-artifact@v4
         with:
-          name: jonacraft-core-alpha-${{ matrix.os }}
-          path: core/build/libs/*.jar
+          name: jonacraft-foundation-alpha-${{ matrix.os }}
+          path: |
+            core/build/libs/*.jar
+            examples/core-bridge/build/libs/*.jar
           if-no-files-found: error
 
