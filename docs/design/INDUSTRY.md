@@ -1,0 +1,106 @@
+# Industry — mechanical, electrical and arcane engineering
+Status: proposed design, not implemented. See MASTERPLAN, FOUNDATION and BACKLOG. All rates, voltages and thresholds are initial gameplay balancing hypotheses, not real engineering advice.
+
+## Gameplay loop
+Explore geological resources -> process raw materials -> construct machines -> distribute power -> automate production -> maintain and upgrade -> research more complex equipment. Industrial technology supports survival, agriculture, exploration and the RPG system without requiring straight-line mandatory quests. No vehicles. Machines use original models and animation, not existing mod assets. Each machine must provide distinct capability rather than cosmetic duplicates. Manual/basic alternatives remain available to prevent deadlocks.
+
+## Progression and recipe graph
+| Tier | Energy | Core unlock | Example products |
+|---|---|---|---|
+| Primitive | hand/heat | workbench, kiln, anvil | clay, charcoal, copper bloom, tools |
+| Mechanical | torque + rotation | waterwheel, windmill, shaft, crank, mill | gears, stone powder, planks, pressed plates |
+| Steam | heat + simplified pressure | boiler, turbine, heat exchanger, pump | alloys, pipes, improved parts |
+| Electrical | tiered electricity | generator, wire, batteries, transformer | motors, circuit boards, refined materials |
+| Digital | electricity + controllers | programmable controller, storage bus, assembler | processors, advanced robots, factory modules |
+| Arcane | energy + magical catalysts | resonance transducer, advanced reactor | infused alloys and high-tier equipment |
+
+Each tier supplies a small proof-of-progress recipe and several applications. Recipe dependencies form a directed unlock graph; reversible recycling loops are allowed but cannot generate net resources or energy. A validator checks missing inputs, unreachable first recipes, circular unlocks, duplicate IDs and invalid amounts. Essential first components require only readily available baseline materials. Rare materials have at least one alternative obtainable source once the appropriate tier exists.
+
+## Resource taxonomy
+Resources represented by namespaced IDs/tags: raw ore, concentrate, ingot, nugget, dust, plate, rod, wire, gear, fastener, polymer, lubricant, ceramic, glass, circuit, catalyst and assembly. Prefer shared material definitions generating only justified forms. Do not generate every material into every possible shape. Proposed initial materials: iron, copper, tin, carbon, steel, bronze, clay ceramic, silicon-like material, insulating resin. Extra materials only with explicit progression roles. Terra exposes ore/host-rock tags without requiring Industry to install. Industry supplies fallback routes for essential resources where Terra is absent, respecting world generation settings.
+
+## Machine definition
+```
+MachineDefinition {
+  id, tier, model, inventorySlots, fluidTanks,
+  energyPortDefinitions, allowedRecipeTypes,
+  maxWorkPerTick, heatCapacity, maintenanceProfile,
+  upgradeSlots, animationStates, multiblockSchema?
+}
+MachineState {
+  schemaVersion, facing, ownerOrAccessMode,
+  inputInventory, outputInventory, fluids,
+  energyBuffer, temperature, wear,
+  progress, lockedRecipeId, enabled, jobId
+}
+```
+Definitions are data-driven immutable descriptors; state is bounded versioned persistent data. Validate ranges, unknown recipes, slot sizes, quantities and resource types. Progress belongs to one transaction. Reserve inputs, work and output capacity; consuming input and inserting output is atomic at completion or uses explicit persisted reservation with recovery. No consumption when output is full except already reserved processing costs. On reload, verify reservations/jobs and do not duplicate or lose items silently. GUI commands are validated on authoritative server. Per-machine access modes and configurable behavior; avoid exposing the host environment.
+
+## Mechanical network
+Ports connect through facing and compatibility; shafts transmit abstract rotation and available torque/work. Represent mechanically connected segments as graphs with stable component IDs and cached topology. Gearbox changes speed/torque tradeoff with bounded efficiency; no energy creation. Direction, ratio and max speed are explicit. Detect inconsistent loops and disable only invalid segments with diagnostic reason. Consumers advertise target demand; supply allocation is deterministic and fair. Render animated shafts from shared network speed and phase seed, never a separate physics sim per cog. Unloaded chunk boundaries disconnect/idle rather than force-load. Topology changes enqueue local graph reconciliation; stale generations cannot commit.
+
+## Electrical network
+Use integer fixed-point game-energy units per tick; nominal voltage is a gameplay compatibility tier, not a complete electrical physics simulation. Proposed tiers LV 12–48, MV 120–240, industrial 400, HV 10k, transmission 110k game-volts. Exact current/power mappings are tuning values. Ports advertise direction, voltage tier, max transfer and reservation capacity. Transformers convert tiers, consume loss and have max throughput. Connect incompatible tiers only through transformer or protected rejection. Unsafe real-world electrical construction is not part of gameplay instructions.
+
+A component contains generator ports, buffers, wires, converters and consumers. Each simulation step:
+1. Reconcile dirty topology using bounded queue; increment component revision on split/merge.
+2. Collect producer offers, storage state and consumer demand in immutable per-step snapshot. Compute available transfer and per-edge capacity.
+3. Allocate deterministic bounded flow (priority groups + round-robin fairness) respecting throughput/loss. Avoid general expensive max-flow every tick; cached paths, localized allocation or per-component bus abstraction for normal case. If routes unavailable, fall back safely to reduced throughput.
+4. Reserve transfer on both endpoints for the same revision; commit debit, delivery and loss atomically. Reject stale/disconnected endpoints.
+5. Update temperature, buffers and visualization aggregates; report unmet demand, saturation and loss.
+Conservation invariant each tick: energyBefore + production = energyAfter + deliveredWork + explicitLoss (with deterministic integer rounding). Never count energy traversing a transformer twice. Loss is monotonic/nonnegative. No negative buffers or over-capacity storage. Track whole-tick conservation diagnostics in dev tests.
+
+## Multiblocks and lifecycle
+A controller owns the multiblock's logical state and recipes; casing blocks do not simulate individually. Pattern definitions specify relative positions, tags/orientation, ports, controller, valid rotations and optional extensions. Validate on placement/neighbor changes using bounded pattern queues, not every tick. Invalid/missing part disables processing and releases network membership safely. During break, drop inventories exactly once, release reservations and persist meaningful state; handle simultaneous controller/part breaks without duplication. Chunk-edge layouts suspend while required parts are unloaded. Use cached block-to-controller membership; invalidate on changes. Never force-load chunks. One rendered moving model for nearby controller where viable; far casing static LOD.
+
+## Heat, wear and maintenance
+Temperature evolves through generated heat, cooling and ambient influence (optional season hook); bounded deterministic game model. Wear grows with operating hours, load above rated speed and adverse heat. Wear impacts efficiency, operation rate or maintenance requirement. Suggested baseline thresholds 0.6 worn, 0.85 service recommended, 1.0 shutdown; exact tuning after playtests. Planned service kits, lubrication, replaceable parts and clear UI warnings. Maintenance pauses/resumes processing without deleting materials. Avoid unavoidable catastrophic explosions in first release; default controlled shutdown and optional localized malfunction effects, adjustable world rule. Do not punish players with constant per-machine babysitting: group diagnosis via digital controllers, service interval measured in meaningful gameplay time.
+
+## Machines catalog and vertical slice
+| Machine | Tier | Input/output |
+|---|---|---|
+| hand crusher | primitive | ore -> coarse material |
+| waterwheel | mechanical | monitored water flow -> rotation |
+| shaft / gearbox | mechanical | rotation -> distribution/ratio |
+| powered mill | mechanical | ore -> concentrate |
+| press | mechanical | ingot -> plate |
+| sawmill | mechanical | logs -> timber |
+| washer | mechanical/steam | concentrate + water -> clean material |
+| boiler | steam | fuel + water -> game steam |
+| turbine | steam | steam -> rotation/electricity |
+| furnace / alloy kiln | steam/electric | material + heat -> metal |
+| generator | electric | rotational input -> game energy |
+| battery | electric | game energy -> stored energy |
+| transformer | electric | tier conversion |
+| electric motor | electric | game energy -> rotation |
+| refinery | electric | raw inputs -> processed materials |
+| automated farm controller | digital | seeds/resources -> crop jobs |
+| assembler | digital | parts -> assemblies |
+| resonance transducer | arcane | energy + catalyst -> magic resource |
+| advanced reactor | arcane | defined inputs -> high output under bounded rules |
+
+First vertical slice: manual crank or waterwheel, shaft, powered mill, one ore recipe and original animated model. Verify build, interaction, save/load, item conservation and topology changes before more than one machine family is added. Then electrical prototype with generator/cable/motor/battery and simple tier validation. Large multiblock prototype after graphs and persistence pass.
+
+## Integration contracts
+Industry exposes narrow capability queries:
+- EnergyPort: revision, tier, offer/demand, capacity, reserve/commit/cancel transfer.
+- ItemPort: list summary, simulate insertion/extraction, reserve/commit/cancel.
+- FluidPort: same reservation model with typed amounts.
+- MachineStatus: read-only progress, enabled, heat, wear, state reason; validated commands through controller.
+- WorkOrderProvider: declared recipe, requested quantities, required resources and job states.
+Automation accesses capability interfaces, never internals. Ascension may unlock recipes or efficiency modifiers after validation; magic resource transfer has explicit accounting and cannot bypass ordinary capacity rules. Survival guidebook listens to achievements. Atmosphere season affects selected environmental production through bounded events.
+
+## Performance
+Graphs update on changes; normal processing work scales with active networks and machine jobs, not each wire segment per tick. Tiered per-network evaluation with demand changes promptly invalidating caches. Idle machines skip repeated checks and wake on input/energy/neighbor events. Use dirty bits, compact arrays/maps, bounded queues and topology revisions. Workers compute pure immutable graph candidates; owning thread applies validated changes. Cap background work and active jobs; no full global scans or quadratic machine pairing. Initial combined Industry+Automation average simulation aspiration ~2ms/tick in representative scene; stress test 250/1000 nodes. Track p95 tick time, active network count, dirty queue age, transfers, conservation errors, cache invalidations and dropped stale work. Adaptive visual LOD independent of authoritative throughput. No performance guarantee yet.
+
+## Acceptance criteria
+- Conservation on fixed-seed randomized networks; generators, storage, transformer and consumer transfer without loss duplication.
+- Topology split/merge, powered-off state, incompatible ports, simultaneous block break and reload never duplicate or destroy resources silently.
+- Recipe graph validator catches missing/unreachable inputs and resource-creation cycles; one complete manual-to-powered progression tested.
+- Multiblock formation, orientation, invalidation, cross-chunk suspension and repair are deterministic; no inventory duplication.
+- Maintenance decreases efficiency within bounds, services restore state, full output blocks processing safely.
+- Optional Automation/Ascension capabilities absent or installed; client cannot set energy, item quantities or job progress directly.
+- Stress and soak tests on reference hardware before scaling catalog; no persistent queue backlog or leaked network components. Measure 20 TPS and frame pacing with integrated simulation.
+
+## Open choices
+Initial resource recipes, visual style for machinery, exact voltage/energy scales, heat and maintenance severity, renewable output ratios, arcane reactor rules. Defaults: balanced crafting, controlled failures, tiered energy, meaningful service intervals, and no vehicle or horror content.
