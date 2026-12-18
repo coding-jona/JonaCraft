@@ -1,0 +1,78 @@
+package io.github.codingjona.jonacraft.core;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Properties;
+
+/** Global runtime safety limits. Invalid configuration is not silently rewritten. */
+public record CoreConfig(int schemaVersion, int queueCapacity, int perModuleCapacity,
+                         int maxTasksPerTick, long budgetNanos) {
+    public static final int SCHEMA = 1;
+
+    public CoreConfig {
+        if (schemaVersion != SCHEMA || queueCapacity < 1 || queueCapacity > 65536
+                || perModuleCapacity < 1 || perModuleCapacity > queueCapacity
+                || maxTasksPerTick < 1 || maxTasksPerTick > 1024
+                || budgetNanos < 100_000L || budgetNanos > 10_000_000L) {
+            throw new IllegalArgumentException("Invalid Core configuration bounds or schema");
+        }
+    }
+
+    public static CoreConfig defaults() {
+        return new CoreConfig(SCHEMA, 4096, 256, 64, 1_000_000L);
+    }
+
+    public static CoreConfig parse(Properties properties) {
+        CoreConfig d = defaults();
+        return new CoreConfig(
+                readInt(properties, "schemaVersion", d.schemaVersion()),
+                readInt(properties, "queueCapacity", d.queueCapacity()),
+                readInt(properties, "perModuleCapacity", d.perModuleCapacity()),
+                readInt(properties, "maxTasksPerTick", d.maxTasksPerTick()),
+                readLong(properties, "budgetNanos", d.budgetNanos()));
+    }
+
+    public static CoreConfig load(Path file) throws IOException {
+        if (Files.notExists(file)) {
+            Path parent = file.toAbsolutePath().getParent();
+            if (parent != null) Files.createDirectories(parent);
+            try {
+                Files.writeString(file, """
+                        # JonaCraft Core configuration; budget is in nanoseconds.
+                        schemaVersion=1
+                        queueCapacity=4096
+                        perModuleCapacity=256
+                        maxTasksPerTick=64
+                        budgetNanos=1000000
+                        """, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+            } catch (java.nio.file.FileAlreadyExistsException ignored) {
+                // Another initializer created it. Read that file below.
+            }
+        }
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        }
+        return parse(properties);
+    }
+
+    private static int readInt(Properties p, String key, int fallback) {
+        try {
+            return Integer.parseInt(p.getProperty(key, Integer.toString(fallback)).trim());
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Invalid integer for " + key, exception);
+        }
+    }
+
+    private static long readLong(Properties p, String key, long fallback) {
+        try {
+            return Long.parseLong(p.getProperty(key, Long.toString(fallback)).trim());
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Invalid integer for " + key, exception);
+        }
+    }
+}

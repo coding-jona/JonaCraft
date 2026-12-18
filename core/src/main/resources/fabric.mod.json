@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "jonacraft_core",
+  "version": "${version}",
+  "name": "JonaCraft Core",
+  "description": "Shared scheduling, configuration and capability infrastructure for JonaCraft.",
+  "authors": ["JonaCraft contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.codingjona.jonacraft.core.JonaCraftCore"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
