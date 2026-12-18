@@ -22,6 +22,12 @@ Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U
 
 ## Documentation
 - [Masterplan and development roadmap](docs/MASTERPLAN.md)
+- [Technical foundation](docs/FOUNDATION.md)
+- [Development backlog](docs/BACKLOG.md)
+- [Terra — world generation design](docs/design/TERRA.md)
+- [Wildlife — creature intelligence design](docs/design/WILDLIFE.md)
+
+Further technical designs are in `docs/design/` as they are developed.
 
 ## Downloads
 Playable builds will be published through GitHub Releases after implementation and testing. There are no mod JARs yet.
