@@ -4,7 +4,7 @@ Use this protocol to distinguish build success from game compatibility and hardw
 
 ## Core gate
 - Run a clean pinned Java 21 / Gradle build on Linux and Windows; macOS optional until a tested distribution is requested. CI jobs must include check, build, remapJar and CoreSelfTest. Inspect actual job logs and artifacts; do not treat an artifact upload as gameplay evidence.
-- Validate a clean Gradle wrapper (including wrapper JAR provenance and distribution checksum) before requiring it. Until then the CI-pinned Gradle command is the reproducible entry point.
+- Validate the checked-in Gradle wrapper (including wrapper JAR provenance and distribution checksum) using setup-gradle and a clean clone. See gradle/wrapper/PROVENANCE.md.
 - Launch standalone Fabric development client and dedicated server with matching Minecraft 1.21.1, Fabric Loader and API. For initial integrated server test, create a new test world, stop, load it again, stop. Record Java/OS/mod versions and actual logs; verify scheduler/store lifecycle on every world session and no stale work. Use a disposable world only.
 - Exercise Core alone, then a sample capability publisher, then Core + each vertical-slice module independently and together. On each, record missing optional dependency behavior. Test Fabric + Sodium, Fabric + Lithium, both, and GeckoLib where used; verify pinned versions before the test. Do not claim compatibility solely because dependency resolver succeeded.
 - Test malformed configs, state corruption, migration rejection and missing files; preserve original save/config bytes on failure. Scheduler fairness, stale checks, queue and module bounds, and telemetry should have pure JVM tests. Smoke test requires actual Minecraft/Fabric, not stubs.
