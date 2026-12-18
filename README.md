@@ -1,1 +1,32 @@
 # JonaCraft
+
+An ambitious, modular Minecraft survival RPG overhaul focused on realistic landscapes, living ecosystems, intelligent creatures, industrial technology, automation and magic — with performance on modest hardware as a core requirement.
+
+**Status: Planning / pre-alpha. No playable build is available yet.**
+
+## Planned modules
+- **Core** — shared APIs and infrastructure
+- **Terra** — terrain, biomes and exploration
+- **Atmosphere** — visuals, weather and seasons
+- **Wildlife** — creature intelligence and ecosystems
+- **Industry** — machinery and electrical networks
+- **Automation** — programmable computers, robots and storage
+- **Ascension** — RPG progression and magic
+- **Survival** — survival mechanics and optional quests
+- **Interface** — custom HUD and menus
+
+## Technical direction
+Proposed baseline: Minecraft Java 1.21.1, Fabric, Java 21. Subject to compatibility and performance validation.
+
+Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U / Vega 6 reference hardware (not yet benchmarked).
+
+## Documentation
+- [Masterplan and development roadmap](docs/MASTERPLAN.md)
+
+## Downloads
+Playable builds will be published through GitHub Releases after implementation and testing. There are no mod JARs yet.
+
+## License
+[MIT](LICENSE). Third-party dependencies and assets retain their respective licenses.
+
+JonaCraft is an independent fan project and is not affiliated with Mojang or Microsoft.
