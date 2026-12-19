@@ -20,6 +20,8 @@ public final class JonaCraftCore implements ModInitializer {
     private static final CapabilityRegistry CAPABILITIES = new CapabilityRegistry();
     private static volatile TickScheduler scheduler;
     private static volatile VersionedStateStore worldState;
+    private static WorldCalendar calendar;
+    private static volatile WorldCalendar.Snapshot calendarSnapshot;
 
     public static CapabilityRegistry capabilities() { return CAPABILITIES; }
     /** Returned scheduler is restricted to its owning server thread. */
@@ -38,15 +40,34 @@ public final class JonaCraftCore implements ModInitializer {
             config = CoreConfig.defaults();
         }
         final CoreConfig selected = config;
+        CAPABILITIES.register(WorldCalendar.CAPABILITY, () -> Optional.ofNullable(calendarSnapshot));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CAPABILITIES.freeze();
             scheduler = new TickScheduler(selected, e -> LOGGER.error("JonaCraft scheduled task failed", e));
             worldState = new VersionedStateStore(server.getWorldPath(LevelResource.ROOT)
                     .resolve("jonacraft"), 1024 * 1024);
+            calendar = null;
+            calendarSnapshot = null;
+            try {
+                long time = server.overworld().getGameTime();
+                calendar = WorldCalendar.open(worldState, time);
+                calendarSnapshot = calendar.snapshot(time);
+            } catch (IOException exception) {
+                LOGGER.warn("Calendar unavailable; existing state was not rewritten", exception);
+            }
             LOGGER.info("JonaCraft Core scheduler started");
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TickScheduler current = scheduler;
+            if (calendar != null) {
+                try {
+                    calendarSnapshot = calendar.snapshot(server.overworld().getGameTime());
+                } catch (IllegalArgumentException exception) {
+                    calendar = null;
+                    calendarSnapshot = null;
+                    LOGGER.warn("Calendar disabled because simulation time precedes its epoch", exception);
+                }
+            }
             if (current != null) current.runTick();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -54,6 +75,8 @@ public final class JonaCraftCore implements ModInitializer {
             if (current != null) current.clear();
             scheduler = null;
             worldState = null;
+            calendar = null;
+            calendarSnapshot = null;
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(Commands.literal("jonacraft")
@@ -65,6 +88,14 @@ public final class JonaCraftCore implements ModInitializer {
                             }
                             for (String line : CoreDiagnostics.describe(current.orElseThrow())) {
                                 context.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            var season = calendarSnapshot;
+                            if (season != null) {
+                                context.getSource().sendSuccess(() -> Component.literal("Calendar: " + season.season()
+                                        + " day " + (season.day() + 1) + "/" + season.daysPerSeason()
+                                        + " revision=" + season.revision()), false);
+                            } else {
+                                context.getSource().sendSuccess(() -> Component.literal("Calendar unavailable"), false);
                             }
                             return 1;
                         }))));

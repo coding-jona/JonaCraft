@@ -23,6 +23,7 @@ public final class CoreSelfTest {
         persistence();
         migrations();
         scopedSeeds();
+        calendar();
         System.out.println("CoreSelfTest passed: " + checks + " checks");
     }
 
@@ -234,6 +235,51 @@ public final class CoreSelfTest {
                 java.util.Map.of(1, data -> { throw new IllegalStateException("bad codec"); })));
     }
 
+    private static void calendar() throws Exception {
+        Path dir = Files.createTempDirectory("jc-calendar-test");
+        try {
+            var store = new VersionedStateStore(dir, 32);
+            var view = WorldCalendar.open(store, 1200);
+            long season = 24 * WorldCalendar.TICKS_PER_DAY;
+            var first = view.snapshot(1200);
+            equal(WorldCalendar.Season.SPRING, first.season());
+            equal(0, first.day()); equal(0L, first.revision());
+            equal(24, first.daysPerSeason()); equal(0.0, first.progress());
+            equal(1, view.snapshot(1200 + WorldCalendar.TICKS_PER_DAY).day());
+            var last = view.snapshot(1200 + season - 1);
+            equal(23, last.day()); check(last.progress() < 1 && last.progress() > 0.99);
+            equal(WorldCalendar.Season.SUMMER, view.snapshot(1200 + season).season());
+            equal(WorldCalendar.Season.AUTUMN, view.snapshot(1200 + season * 2).season());
+            equal(WorldCalendar.Season.WINTER, view.snapshot(1200 + season * 3).season());
+            equal(WorldCalendar.Season.SPRING, view.snapshot(1200 + season * 4).season());
+            equal(4L, view.snapshot(1200 + season * 4).revision());
+            Path file = dir.resolve("core/calendar.jcs");
+            byte[] epoch = Files.readAllBytes(file);
+            var reopened = WorldCalendar.open(new VersionedStateStore(dir, 32), 1200 + season);
+            equal(view.snapshot(1200 + season), reopened.snapshot(1200 + season));
+            check(java.util.Arrays.equals(epoch, Files.readAllBytes(file)));
+            equal(Long.MAX_VALUE - 1200, view.snapshot(Long.MAX_VALUE).elapsedTicks());
+            throwsType(IllegalArgumentException.class, () -> view.snapshot(1199));
+            throwsType(java.io.IOException.class, () -> WorldCalendar.open(store, 1199));
+            check(java.util.Arrays.equals(epoch, Files.readAllBytes(file)));
+            var separate = new VersionedStateStore(dir.resolve("other-world"), 32);
+            equal(0L, WorldCalendar.open(separate, 9000).snapshot(9000).elapsedTicks());
+            store.write("core", "calendar", new VersionedStateStore.Payload(2, new byte[12]));
+            byte[] unknown = Files.readAllBytes(file);
+            throwsType(java.io.IOException.class, () -> WorldCalendar.open(store, 2000));
+            check(java.util.Arrays.equals(unknown, Files.readAllBytes(file)));
+            store.write("core", "calendar", new VersionedStateStore.Payload(1, new byte[12]));
+            throwsType(java.io.IOException.class, () -> WorldCalendar.open(store, 2000));
+            store.write("core", "calendar", new VersionedStateStore.Payload(1, new byte[11]));
+            throwsType(java.io.IOException.class, () -> WorldCalendar.open(store, 2000));
+        } finally {
+            try (var stream = Files.walk(dir)) {
+                for (Path path : stream.sorted(java.util.Comparator.reverseOrder()).toList())
+                    Files.deleteIfExists(path);
+            }
+        }
+    }
+
     private static void scopedSeeds() {
         long first = ScopedSeed.derive(42, "terra:height", 1, -32, 99);
         equal(-7309619572170040935L, first);
@@ -271,4 +317,5 @@ public final class CoreSelfTest {
         throw new AssertionError("Expected " + expected.getName());
     }
 }
+
 
