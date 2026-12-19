@@ -2,7 +2,7 @@
 
 An ambitious, modular Minecraft survival RPG overhaul focused on realistic landscapes, living ecosystems, intelligent creatures, industrial technology, automation and magic — with performance on modest hardware as a core requirement.
 
-**Status: Foundation pre-alpha. Core CI builds exist on the development branch; no playable gameplay release is available yet.**
+**Status: Foundation / vertical-slice pre-alpha. Core, Terra material probe and Atmosphere rain splash compile/remap on Linux and Windows; Wildlife and Industry have JVM-only prototypes. Actual Minecraft startup and combined gameplay remain unverified. No playable gameplay release is available.**
 
 ## Planned modules
 - **Core** — shared APIs and infrastructure
@@ -25,6 +25,7 @@ Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U
 - [Technical foundation](docs/FOUNDATION.md)
 - [Development backlog](docs/BACKLOG.md)
 - [Terra — world generation design](docs/design/TERRA.md)
+- [Terra — Overworld adapter gate](docs/design/TERRA_ADAPTER.md)
 - [Wildlife — creature intelligence design](docs/design/WILDLIFE.md)
 - [Industry — machinery and energy](docs/design/INDUSTRY.md)
 - [Automation — computers, storage and robots](docs/design/AUTOMATION.md)
@@ -32,6 +33,7 @@ Initial scope: Singleplayer and new worlds. Target: 45+ FPS on Ryzen 5 PRO 4650U
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Build instructions](docs/BUILD.md)
 - [Verification protocol](docs/VERIFICATION.md)
+- [Platform compatibility evidence](docs/PLATFORM_COMPATIBILITY.md)
 
 Further technical designs are in `docs/design/` as they are developed.
 

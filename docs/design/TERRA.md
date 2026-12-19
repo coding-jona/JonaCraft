@@ -89,3 +89,5 @@ Three original 32×32 forest material studies are under `terra/asset-preview/`. 
 
 ## Fabric registry and material probe (alpha.2)
 Terra now has a Fabric entrypoint and three original decorative full-cube materials: `jonacraft_terra:forest_bark`, `forest_foliage`, and `forest_ground`. They are creative-only acquisition probes (also available via /give), not actual logs/leaves/soil or progression resources. They have self-drop loot, appropriate mining tags and English/German names. The three existing original procedural PNGs are packaged directly from asset-preview; no third-party textures, no duplicated source PNGs. The `/jonacraft terra preview` operator command reports purely sampled habitat, elevation and chunk digest at the source coordinates, not actual worldgen. Default worlds and generators are unchanged. Fabric/GPU visual smoke tests and survival recipes remain pending. A real opt-in Overworld world preset must follow separately; do not describe the material probe as terrain generation.
+
+The next real integration is specified in [TERRA_ADAPTER.md](TERRA_ADAPTER.md). No selectable terrain preset has yet been registered; preserve vanilla default worlds.
