@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "jonacraft_terra",
+  "version": "${version}",
+  "name": "JonaCraft Terra",
+  "description": "Experimental Terra preview and original decorative forest materials. No world generator yet.",
+  "authors": [
+    "JonaCraft contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.codingjona.jonacraft.terra.JonaCraftTerra"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "jonacraft_core": ">=0.0.1-alpha.1"
+  }
+}

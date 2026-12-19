@@ -1,4 +1,4 @@
-# Implementation status — 2026-12-19
+# Implementation status — 2026-12-20
 Development authorized by Jona; working branch dev/foundation, draft PR #1. Main remains the documented baseline. No playable content release.
 
 ## Verified CI evidence
@@ -10,7 +10,9 @@ Development authorized by Jona; working branch dev/foundation, draft PR #1. Main
 - Terra Java-only deterministic mountain/valley preview: commit 8ba885e742a5447130f49b5b90432e8f71c4781e, [PR run 14](https://github.com/coding-jona/JonaCraft/actions/runs/50198818310): Linux and Windows full builds, remapJar, 381 Core and 323219 Terra checks passed (job logs inspected). It does not generate Minecraft worlds.
 - Calendar increment: local OpenJDK 21 compiler (`-source 21 -target 21`), CoreSelfTest 405 checks and TerrainSelfTest 323219 checks passed. Full Gradle check/build and remapJar also verified on Linux and Windows in [PR run 50545539840](https://github.com/coding-jona/JonaCraft/actions/runs/50545539840) at 6169058e75abe5498f5ac1774f1ef5ac3f59da03 (both logs show 405 Core and 323219 Terra checks). Push run 50545536071 Windows passed, Linux dependency resolution failed on Maven Central HTTP 429; failed job retry requested, no source failure found. Actual game launch remains pending.
 
-- Region/forest increment: local OpenJDK 21 TerrainSelfTest 1147764 checks passed, including immutable per-chunk habitat/anchor previews, golden digest/order/seams, and 3 original 32×32 PNG pixel and periodicity checks. Core 405 checks also ran locally. CI for this increment pending at commit time. No Minecraft chunks, biome registry, model, or actual tree placement yet.
+- Region/forest increment: local OpenJDK 21 TerrainSelfTest 1147764 checks passed, including immutable per-chunk habitat/anchor previews, golden digest/order/seams, and 3 original 32×32 PNG pixel and periodicity checks. Core 405 checks also ran locally. [PR CI](https://github.com/coding-jona/JonaCraft/actions/runs/50546015238) and [push CI](https://github.com/coding-jona/JonaCraft/actions/runs/50546011040) passed both Linux and Windows; PR job logs confirm 405 Core and 1147764 Terra checks and remapped Core/example JARs. No Minecraft chunks, biome registry, model, or actual tree placement yet.
+
+- Terra material adapter alpha.2: local Java 21 CoreSelfTest (405) and TerrainSelfTest (1147764) passed, and 18 resource JSON files parsed with three blockstate/model/item/loot/translation reference chains verified. The local runtime has no Fabric/Minecraft dependency cache; the new adapter and Gradle resource packaging require live CI verification. No Minecraft launch was performed.
 
 ## Decisions and limits
 - 256 module IDs per session for bounded diagnostics; 3 urgent tasks at most before normal work in the same module, inter-module round-robin always; validity guards count against dequeue/elapsed budget. Counters exclude stale tasks from executed and include throwing guards as failed attempts.
@@ -22,6 +24,6 @@ Development authorized by Jona; working branch dev/foundation, draft PR #1. Main
 ## Next gates
 1. Inspect latest CI; resolve any failures before adding features. Prior Linux/Windows wrapper and Terra checks are green.
 2. Actual Minecraft client/server startup, Core + example commands, world close/reopen and state-store lifecycle; Fabric GameTest integration with explicit test environment and EULA handled by tester. Verify GeckoLib/Sodium/Lithium versions and combinations; compare Fabric vs NeoForge using actual evidence before final platform lock.
-3. Implement Terra world preset and connect preview to actual terrain/biome generation only after integration tests; inspect fixed seeds and generation-order seams. Bind the three original asset studies to actual custom blocks/models, and validate forest habitat/anchor behavior against real chunk digests.
+3. Verify the three newly bound Terra decorative block models and operator preview in a disposable world. Implement an explicit opt-in Overworld preset and connect the preview to actual terrain/biome generation; inspect fixed seeds, generation-order seams and original forest placement. Default worlds remain unchanged.
 4. Then Wildlife wolf needs/memory, Industry mechanical mill and one optional Atmosphere effect; combine and test in a disposable world. No new dimension, horror, vehicle or human-NPC simulation.
 5. Reference laptop 45 FPS / 20 TPS and <=5 GB distribution remain unmeasured; execute docs/VERIFICATION.md before a release. Continue roadmap only after evidence-based gates.

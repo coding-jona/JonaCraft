@@ -32,5 +32,6 @@ jobs:
           path: |
             core/build/libs/*.jar
             examples/core-bridge/build/libs/*.jar
+            terra/build/libs/*.jar
           if-no-files-found: error
 
