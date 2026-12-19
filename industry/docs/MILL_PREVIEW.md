@@ -1,0 +1,13 @@
+# Mechanical mill preview v1
+
+Pure JVM single-recipe state transitions; this is not a Fabric mod, not an actual block/entity, not a rotational network, not an installable JAR. The parent design is docs/design/INDUSTRY.md.
+
+- Fixed recipe: one raw copper -> one copper concentrate (no corresponding registered item yet). One 64-unit input and one 64-unit output; no digital duplication, generic item-component conversion or configurable recipes.
+- A transaction takes 40 abstract work units, accepts at most 8 per tick, requires a connected source, 1–16 game speed units and at least 2 game torque units. Accepted work is limited by the offered amount, speed × torque and remaining recipe work. All values are provisional balancing choices, not actual engineering quantities.
+- No input or full output prevent work. After progress begins exactly one input is reserved and may not be extracted; cancel releases the input and discards already invested work. Disable/disconnect pauses without consuming materials or accepted work; there is no offline tick catch-up. Completion debits and credits exactly one item in a single immutable state transition.
+- Persistence schema 1: a fixed 13-byte big-endian payload with magic, schema, bounded counts, progress and an explicit enabled flag. Invalid versions, truncated or extra bytes, impossible reservations and overflow values fail; caller preserves the original bytes. World/block entity serialization remains future work.
+- Adapter contract: offer only work from a loaded compatible one-owner source; never interpret an offer as energy creation. Validate network revision and machine identity on the authoritative owning thread, debit accepted work and apply returned state atomically. Inventory transfers must validate exact item identity/components and account for external endpoints before applying state. Stale state/duplicate callbacks, topology reconciliation and many-consumer fairness remain integration work.
+- No network, Minecraft world, block mutation, host filesystem or client objects in the prototype.
+
+## Verification
+Fixed-seed 100000-operation trace asserts item conservation and work accounting across partial transfers, cancellation, disconnect, output blockage, reload and random offers. Focused assertions cover malformed payloads, reservation, limits, disabled state and overflow. Local Java 21 tests on 2026-12-20 passed 325016 checks. The actual crank/waterwheel, shaft, mill block, recipe/item, original model, animation, topology and game save/reload must be implemented and verified separately. No gameplay, real performance, or platform compatibility claim.

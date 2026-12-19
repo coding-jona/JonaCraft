@@ -16,6 +16,8 @@ Development authorized by Jona; working branch dev/foundation, draft PR #1. Main
 
 - Wildlife pure-JVM prototype: Java 21 `WolfSelfTest` passed 300156 checks (fixed-seed utility, callbacks, memory, payload); not a mod, actual wolf adapter/animation pending.
 
+- Industry pure-JVM mill prototype: Java 21 `MillSelfTest` passed 325016 checks, including randomized item conservation and work accounting, reservation and codec. No live machine, registered items, animation or network yet. Gradle CI for the new pure JVM projects is pending.
+
 ## Decisions and limits
 - 256 module IDs per session for bounded diagnostics; 3 urgent tasks at most before normal work in the same module, inter-module round-robin always; validity guards count against dequeue/elapsed budget. Counters exclude stale tasks from executed and include throwing guards as failed attempts.
 - Calendar capability v1: persisted epoch and fixed season length, authoritative Overworld game time, no per-tick disk writes; unavailable on malformed/future data without rewriting it. Season transition dispatch and configurable world-creation settings deferred. Minecraft adapter requires CI and a disposable-world smoke test.
@@ -27,5 +29,5 @@ Development authorized by Jona; working branch dev/foundation, draft PR #1. Main
 1. Inspect latest CI; resolve any failures before adding features. Prior Linux/Windows wrapper and Terra checks are green.
 2. Actual Minecraft client/server startup, Core + example commands, world close/reopen and state-store lifecycle; Fabric GameTest integration with explicit test environment and EULA handled by tester. Verify GeckoLib/Sodium/Lithium versions and combinations; compare Fabric vs NeoForge using actual evidence before final platform lock.
 3. Verify the three newly bound Terra decorative block models and operator preview in a disposable world. Implement an explicit opt-in Overworld preset and connect the preview to actual terrain/biome generation; inspect fixed seeds, generation-order seams and original forest placement. Default worlds remain unchanged.
-4. Then Wildlife wolf needs/memory, Industry mechanical mill and one optional Atmosphere effect; combine and test in a disposable world. No new dimension, horror, vehicle or human-NPC simulation.
+4. Bind the pure Wildlife wolf and Industry mill prototypes to Minecraft only after the integration contracts and disposable-world tests, then implement one optional Atmosphere effect; combine and test in a disposable world. No new dimension, horror, vehicle or human-NPC simulation.
 5. Reference laptop 45 FPS / 20 TPS and <=5 GB distribution remain unmeasured; execute docs/VERIFICATION.md before a release. Continue roadmap only after evidence-based gates.

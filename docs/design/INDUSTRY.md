@@ -104,3 +104,6 @@ Graphs update on changes; normal processing work scales with active networks and
 
 ## Open choices
 Initial resource recipes, visual style for machinery, exact voltage/energy scales, heat and maintenance severity, renewable output ratios, arcane reactor rules. Defaults: balanced crafting, controlled failures, tiered energy, meaningful service intervals, and no vehicle or horror content.
+
+## Mechanical mill state prototype
+The pure JVM `industry` project implements a single fixed raw-copper-to-concentrate recipe with capped compatible work, one reserved input, immutable atomic completion, partial transfers and a strict fixed versioned payload. See [MILL_PREVIEW.md](../../industry/docs/MILL_PREVIEW.md). No Minecraft block/entity/recipe registration or live rotational network yet. The future adapter must commit item and work debit with the new state on the authoritative thread and verify topology/session revisions.
