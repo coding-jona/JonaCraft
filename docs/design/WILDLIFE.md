@@ -89,3 +89,6 @@ Display per-creature current action and reason, needs, memory counts, group ID/r
 
 ## Open choices
 Which species and variants to prioritize after the wolf/deer slice, breeding difficulty, exact population caps, trust milestones/rewards, whether non-destructive den construction should be default. Proposed initial defaults: ordinary survival-compatible breeding, bounded group sizes, non-destructive nests, predation on but configurable, no lore-heavy fantasy creatures until the ecology baseline passes.
+
+## Wolf decision and memory prototype
+The pure JVM `wildlife` project implements bounded needs, utility selection, action revisions/backoff, immutable memory/trust and strict versioned payload validation. See [WOLF_PREVIEW.md](../../wildlife/docs/WOLF_PREVIEW.md) for precise tuning, adapter contract and tests. No Minecraft wolf behavior has changed; no mod packaging, world mutations or animation. The adapter must preserve ownership/taming and validate session identity in addition to action revision.
