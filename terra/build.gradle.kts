@@ -18,6 +18,8 @@ val terrainSelfTest by tasks.registering(JavaExec::class) {
     description = "Runs deterministic preview sampler tests (not Minecraft world generation)."
     dependsOn(tasks.testClasses)
     classpath = sourceSets["test"].runtimeClasspath
+    systemProperty("jonacraft.assetPreview", layout.projectDirectory.dir("asset-preview").asFile.absolutePath)
+    systemProperty("java.awt.headless", "true")
     mainClass.set("io.github.codingjona.jonacraft.terra.TerrainSelfTest")
 }
 tasks.check { dependsOn(terrainSelfTest) }
