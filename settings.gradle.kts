@@ -14,3 +14,5 @@ include("terra")
 include("wildlife")
 
 include("industry")
+
+include("atmosphere")

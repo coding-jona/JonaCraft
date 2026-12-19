@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Smoke harness unit tests (synthetic subprocess, no Minecraft launch)
         run: python -m unittest discover -s scripts -p test_server_smoke.py -v
+      - name: Verify original rain splash sprite
+        run: python atmosphere/asset-src/generate_splash.py --check
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile and run tests (Linux)
         if: runner.os == 'Linux'
@@ -38,5 +40,6 @@ jobs:
             core/build/libs/*.jar
             examples/core-bridge/build/libs/*.jar
             terra/build/libs/*.jar
+            atmosphere/build/libs/*.jar
           if-no-files-found: error
 
