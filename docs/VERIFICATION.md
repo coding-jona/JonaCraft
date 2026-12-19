@@ -19,3 +19,6 @@ Configurations: vanilla, Fabric API only, optimization stack, Core, each module,
 - Record build size per remapped module and total; <=5 GB combined distribution. No benchmark or release claim until evidence exists.
 
 Record each run with commit, OS/hardware, exact test command/route, duration, observed outcome, raw log/artifact link and failures. Missing hardware = pending, not passed.
+
+## Dedicated server automated smoke harness
+See [BUILD.md](BUILD.md) and `scripts/server_smoke.py`. The tester supplies a prepared launcher and explicit disposable fixture with independently accepted EULA; the script refuses existing world/logs and non-loopback or remote administration settings. Three sequential real server sessions, calendar reload and corrupt-data preservation, optional example task and Terra preview digest are checked if run with the actual game. Four synthetic subprocess/unit regression tests verify the harness itself, including failure on an overwritten corrupt payload; these are not game evidence. Actual client/integrated server, registry/asset visualization, Fabric GameTest and hardware measurements remain mandatory outstanding gates.

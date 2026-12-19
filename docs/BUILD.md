@@ -23,3 +23,26 @@ Manual test (disposable save): verify spring day 1, use the normal time-of-day c
 
 ## Terra registry/material smoke (pending)
 Build with `./gradlew --no-daemon check build`. Terra now produces its own remapped mod JAR; install alongside matching Core and Fabric API in a disposable 1.21.1 instance. Start a client/server, open a default new Overworld, check Natural Blocks creative tab and `/give @s jonacraft_terra:forest_bark` (also forest_foliage and forest_ground). Place adjacent blocks in daylight, inspect 32x32 tiling and item models, switch English/German, break them in survival and verify one self-drop. Run `/jonacraft terra preview` with cheats, repeat at a fixed coordinate, reload the same world and compare the digest. The reported sample is a preview, not the actual generated column. Exercise Core diagnostics with and without Terra, verify reload and capture missing-model/registry warnings. No changes to existing saves are recommended. A normal world remains vanilla-generated, and these decorative blocks have no natural generation or survival acquisition route yet. The workflow artifacts are development-only, not releases.
+
+## Repeatable dedicated-server smoke (tester opt-in)
+
+The `scripts/server_smoke.py` harness runs a **real** dedicated Fabric server only when a tester supplies a prepared local launcher and a new isolated test directory. It never downloads software, accepts an EULA, creates a network-facing server or accesses existing saves. Current verification is the harness's synthetic subprocess tests, **not** a Minecraft launch.
+
+1. Prepare a dedicated directory outside the repository with Fabric server launcher for Minecraft 1.21.1 / Loader 0.16.14, installed server dependencies and the tested matching mod JARs in `mods/` (Core + Fabric API; optionally Terra and Core example). Use the remapped non-sources JARs only. Wildlife and Industry preview JARs are not mods.
+2. Review Minecraft's EULA; if the tester chooses to accept it, prepare the normal `eula.txt` separately. Create `.jonacraft-disposable` containing exactly `disposable`. Confirm this directory is not an existing server or save.
+3. Put these plain entries in `server.properties` (other simple settings may be present; use a free local port):
+   ```properties
+   server-ip=127.0.0.1
+   online-mode=true
+   enable-rcon=false
+   enable-query=false
+   level-name=jonacraft-smoke
+   ```
+4. From the repository root, run (Python 3 and Java 21):
+   ```sh
+   python scripts/server_smoke.py --directory /path/to/disposable-server --launcher fabric-server-launch.jar --terra --example
+   ```
+   Omit `--terra` or `--example` for installations without those optional mods. Run each combination in a fresh directory.
+5. The script starts/stops the same newly created world three times, verifies Core scheduler initialization/counter reset, calendar day/time-of-day behavior, optional capability execution, and optional Terra preview digest across reload. It deliberately corrupts only that disposable world's calendar file while stopped, checks the failure preserves those bytes, then restores the original file. Log files are retained in the test directory; previous logs/worlds are never overwritten by a new run.
+
+Harness regression tests (no actual Minecraft process): `python -m unittest discover -s scripts -p test_server_smoke.py -v`. Dedicated-server results still do not establish client, integrated singleplayer, registry visuals, optional optimization-mod interoperability or reference laptop FPS. Keep raw logs local; share sanitized technical evidence only.

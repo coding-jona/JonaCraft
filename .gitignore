@@ -18,3 +18,7 @@
 *.rar
 hs_err_pid*
 replay_pid*
+
+# Python smoke harness local cache
+__pycache__/
+*.pyc
