@@ -89,9 +89,14 @@ def inspect(jar, stem, mod_id, owner, development_only, pinned, license_bytes):
         classes = [name for name in names if name.endswith(".class")]
         require(classes and all(name.startswith(PREFIX + owner + "/") for name in classes),
                 f"{jar.name}: missing owned classes or bundled foreign classes")
-        require(not any(name.endswith((".java", ".jar")) or name.startswith(("assets/minecraft/", "data/minecraft/"))
-                        and not name.startswith("data/minecraft/tags/") for name in names),
-                f"{jar.name}: unexpected source, nested JAR or bundled vanilla assets/data")
+        # ZIPs may contain directory entries (e.g. data/minecraft/) even though
+        # only legitimate namespaced tag additions are actually present there.
+        files = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
+        unexpected = [name for name in files
+                      if name.endswith((".java", ".jar"))
+                      or name.startswith("assets/minecraft/")
+                      or (name.startswith("data/minecraft/") and not name.startswith("data/minecraft/tags/"))]
+        require(not unexpected, f"{jar.name}: unexpected source, nested JAR or bundled vanilla assets/data: {unexpected[:3]}")
         entrypoints = metadata.get("entrypoints", {})
         require(set(entrypoints) == ({"main", "client"} if owner == "atmosphere" else {"main"}),
                 f"{jar.name}: unexpected entrypoint types")

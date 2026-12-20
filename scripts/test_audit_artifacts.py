@@ -100,6 +100,16 @@ class ArtifactTests(unittest.TestCase):
         self.replace_core(extra={"net/minecraft/World.class": b"foreign"})
         self.refuse("foreign classes")
 
+    def test_vanilla_tag_directories_are_allowed(self):
+        self.jar(*audit.PROJECTS[1][:4], extra={
+            "data/": b"", "data/minecraft/": b"", "data/minecraft/tags/": b"",
+            "data/minecraft/tags/block/": b"", "data/minecraft/tags/block/mineable/axe.json": b"{}"})
+        self.audit()
+
+    def test_vanilla_non_tag_data(self):
+        self.replace_core(extra={"data/minecraft/recipe/stone.json": b"foreign"})
+        self.refuse("vanilla assets/data")
+
     def test_vanilla_asset(self):
         self.replace_core(extra={"assets/minecraft/textures/block/stone.png": b"foreign"})
         self.refuse("vanilla assets")
