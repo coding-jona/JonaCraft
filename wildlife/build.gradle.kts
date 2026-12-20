@@ -15,4 +15,11 @@ val previewSelfTest by tasks.registering(JavaExec::class) {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("io.github.codingjona.jonacraft.wildlife.WolfSelfTest")
 }
-tasks.check { dependsOn(previewSelfTest) }
+val cadenceSelfTest by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Checks pure distance cadence and path admission; not gameplay."
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.codingjona.jonacraft.wildlife.WolfCadenceSelfTest")
+}
+tasks.check { dependsOn(previewSelfTest, cadenceSelfTest) }
