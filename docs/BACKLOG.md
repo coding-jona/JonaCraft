@@ -15,7 +15,7 @@ Planning backlog. Items are not marked done until validated. The masterplan and 
 | P-08 | Integrated test & release plan | Reproducible benchmarks, automated tests, packaging and install instructions |
 | P-09 | Review open decisions | Collect user-critical unresolved choices, propose reversible defaults, check against all 60 requirements |
 
-## Priority 1 — 0.0.1 foundation (not started)
+## Priority 1 — 0.0.1 foundation (in progress)
 | ID | Deliverable | Acceptance |
 |---|---|---|
 | F-01 | Build root and dependency versions | Clean clone builds using wrapper/JDK; no global dev setup needed |
@@ -36,6 +36,15 @@ Planning backlog. Items are not marked done until validated. The masterplan and 
 | V-05 | Machine | One mechanical production machine with inventory and basic energy/rotation contract |
 | V-06 | In-game guide | Shows how to find the test biome, interact with animal and use machine |
 | V-07 | Integration | Repeat playthrough, save/load, benchmarks and regression tests pass provisional gates |
+
+## Implementation snapshot — 2026-12-20
+See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for precise commit/CI evidence. This snapshot does not mark unfulfilled acceptance gates complete.
+- F-01/F-05: clean Linux/Windows wrapper builds, automated JVM/resource/harness tests and remapped development artifacts verified. F-02/F-03/F-04: code and pure tests exist; actual server lifecycle and game state verification pending. F-06/F-07: test fixtures and published version candidates documented; actual launches, NeoForge spike and hardware results pending.
+- V-01/V-02: deterministic coordinate preview and forest anchor tests, original forest blocks compile; real world preset/biomes and block placement not yet implemented. See [Terra adapter gate](design/TERRA_ADAPTER.md).
+- V-03: client rain-splash adapter builds with original sprite and bounded profile tests; visual and performance checks pending.
+- V-04/V-05: JVM wolf and mill prototypes with bounded state/codec, not Fabric mods; no live animal or machine.
+- V-06/V-07: in-game guide, combined playthrough, save/reload and benchmarks pending.
+- No release or final platform lock yet.
 
 ## Priority 3 — content production
 Scale only after vertical slice is validated: Terra biomes/geology, full graphics overhaul, wildlife species and ecology, industrial progression, automation, skill trees/magic, survival and UI. Add or refine backlog tasks in the corresponding design document and preserve acceptance criteria.

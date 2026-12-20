@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "jonacraft_atmosphere",
+  "version": "${version}",
+  "name": "JonaCraft Atmosphere",
+  "description": "Opt-in, bounded original rain splash effect.",
+  "authors": ["JonaCraft contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.codingjona.jonacraft.atmosphere.JonaCraftAtmosphere"],
+    "client": ["io.github.codingjona.jonacraft.atmosphere.AtmosphereClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "jonacraft_core": ">=0.0.1-alpha.1"
+  }
+}

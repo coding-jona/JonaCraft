@@ -1,0 +1,43 @@
+name: Build foundation
+on:
+  push:
+    branches: [main, "dev/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python verification unit tests (synthetic fixtures, no Minecraft launch)
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Verify original rain splash sprite
+        run: python atmosphere/asset-src/generate_splash.py --check
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile and run tests (Linux)
+        if: runner.os == 'Linux'
+        run: ./gradlew --no-daemon check build
+      - name: Compile and run tests (Windows)
+        if: runner.os == 'Windows'
+        run: .\gradlew.bat --no-daemon check build
+      - name: Audit and stage project runtime JARs
+        run: python scripts/audit_artifacts.py --destination build/verified-jars --commit "${{ github.sha }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jonacraft-foundation-alpha-${{ matrix.os }}
+          path: build/verified-jars/
+          if-no-files-found: error
+
