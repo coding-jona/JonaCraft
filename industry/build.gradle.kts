@@ -15,4 +15,11 @@ val previewSelfTest by tasks.registering(JavaExec::class) {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("io.github.codingjona.jonacraft.industry.MillSelfTest")
 }
-tasks.check { dependsOn(previewSelfTest) }
+val crankDriveSelfTest by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Checks bounded drive work, fair allocation and persistence; not gameplay."
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.codingjona.jonacraft.industry.CrankDriveSelfTest")
+}
+tasks.check { dependsOn(previewSelfTest, crankDriveSelfTest) }
