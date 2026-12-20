@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Smoke harness unit tests (synthetic subprocess, no Minecraft launch)
-        run: python -m unittest discover -s scripts -p test_server_smoke.py -v
+      - name: Python verification unit tests (synthetic fixtures, no Minecraft launch)
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Verify original rain splash sprite
         run: python atmosphere/asset-src/generate_splash.py --check
       - uses: gradle/actions/setup-gradle@v4
@@ -33,13 +33,11 @@ jobs:
       - name: Compile and run tests (Windows)
         if: runner.os == 'Windows'
         run: .\gradlew.bat --no-daemon check build
+      - name: Audit and stage project runtime JARs
+        run: python scripts/audit_artifacts.py --destination build/verified-jars --commit "${{ github.sha }}"
       - uses: actions/upload-artifact@v4
         with:
           name: jonacraft-foundation-alpha-${{ matrix.os }}
-          path: |
-            core/build/libs/*.jar
-            examples/core-bridge/build/libs/*.jar
-            terra/build/libs/*.jar
-            atmosphere/build/libs/*.jar
+          path: build/verified-jars/
           if-no-files-found: error
 
